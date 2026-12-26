@@ -12,13 +12,14 @@ namespace DotnetCtrfJsonReporter
         public List<TestModel> ProcessTests(XDocument trxDocument)
         {
             var testResults = trxDocument.Descendants().Where(d => d.Name.LocalName == "UnitTestResult");
-            var testDefinitions = trxDocument.Descendants().Where(d => d.Name.LocalName == "UnitTest");
+            var testDefinitions = trxDocument.Descendants().Where(d => d.Name.LocalName == "UnitTest")
+                .ToLookup(td => td.Attribute("id")?.Value);
             var testModels = new List<TestModel>();
 
             foreach (var testResult in testResults)
             {
                 var testId = testResult.Attribute("testId")?.Value;
-                var testDefinition = testDefinitions.FirstOrDefault(td => td.Attribute("id")?.Value == testId);
+                var testDefinition = testDefinitions[testId].FirstOrDefault();
 
                 var testMethod = testDefinition?.Descendants().FirstOrDefault(d => d.Name.LocalName == "TestMethod");
                 var name = new[] {
